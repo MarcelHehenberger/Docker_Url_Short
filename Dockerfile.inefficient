@@ -1,0 +1,17 @@
+# Absichtlich ineffizient: volles SDK-Image als Endimage, COPY vor Restore,
+# kein Multi-Stage-Build, Build laeuft als root.
+FROM mcr.microsoft.com/dotnet/sdk:10.0
+
+WORKDIR /app
+
+# Alles kopieren, bevor die Pakete wiederhergestellt werden:
+# jede Codeaenderung macht den Restore-Layer ungueltig.
+COPY . .
+
+RUN dotnet restore
+RUN dotnet publish -c Release -o out
+
+ENV ASPNETCORE_URLS=http://+:8080
+EXPOSE 8080
+
+ENTRYPOINT ["dotnet", "out/UrlShortener.dll"]
